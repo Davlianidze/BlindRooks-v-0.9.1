@@ -1,0 +1,47 @@
+name: Build BlindRooks APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install flet chess
+
+      - name: Build APK
+        run: |
+          MAIN_FILE=$(git ls-files "*main.py" | head -n 1)
+          if [ -z "$MAIN_FILE" ]; then
+            MAIN_FILE=$(find . -maxdepth 3 -name "main.py" -not -path "*/.*" | head -n 1)
+          fi
+          APP_DIR=$(dirname "$MAIN_FILE")
+          echo "Building app in: $APP_DIR"
+          cd "$APP_DIR"
+          yes | flet build apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: BlindRooks-APK
+          path: "**/build/apk/*.apk"
