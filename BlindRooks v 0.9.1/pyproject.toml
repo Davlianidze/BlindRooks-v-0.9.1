@@ -1,0 +1,13 @@
+[project]
+name = "blindrooks"
+version = "1.0.0"
+description = "Blindfold Chess Trainer"
+requires-python = ">=3.9"
+dependencies = [
+    "flet",
+    "chess",
+]
+
+[tool.flet]
+org = "com.blindrooks"
+product = "BlindRooks"
